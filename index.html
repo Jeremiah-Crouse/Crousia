@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pythagorean Numerology Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+
+        .number-card {
+            transition: all 0.3s ease;
+        }
+
+        .number-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-items-center justify-center p-4 md:p-8">
+
+    <div class="max-w-2xl w-full bg-white rounded-3xl shadow-xl p-6 md:p-10 border border-slate-100">
+        <header class="text-center mb-10">
+            <h1 class="text-3xl font-semibold text-slate-800 mb-2">Pythagorean Numerology</h1>
+            <p class="text-slate-500">Discover the numerical vibration of your words and phrases</p>
+        </header>
+
+        <div class="space-y-6">
+            <!-- Input Section -->
+            <div class="relative">
+                <label for="input-text" class="block text-sm font-medium text-slate-700 mb-2">Enter Word or Phrase</label>
+                <input 
+                    type="text" 
+                    id="input-text" 
+                    placeholder="Type something..." 
+                    class="w-full px-4 py-4 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all outline-none text-lg text-slate-800"
+                    oninput="calculate()"
+                >
+            </div>
+
+            <!-- Results Section -->
+            <div id="results-container" class="hidden fade-in space-y-8 pt-4">
+                
+                <!-- Main Value Display -->
+                <div class="text-center">
+                    <div class="inline-flex flex-col items-center justify-center w-32 h-32 bg-indigo-600 text-white rounded-full shadow-lg mb-4">
+                        <span id="reduced-value" class="text-4xl font-bold">0</span>
+                        <span class="text-xs uppercase tracking-widest opacity-80">Final Value</span>
+                    </div>
+                    <p class="text-slate-400 text-sm">Full Sum: <span id="full-sum" class="font-semibold text-slate-600">0</span></p>
+                </div>
+
+                <!-- Breakdown Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="number-card bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Vowels Only</h3>
+                        <div class="flex items-baseline gap-2">
+                            <span id="vowel-sum" class="text-2xl font-bold text-slate-800">0</span>
+                            <span class="text-sm text-slate-400">→</span>
+                            <span id="vowel-reduced" class="text-xl font-semibold text-indigo-500">0</span>
+                        </div>
+                    </div>
+                    <div class="number-card bg-slate-50 p-4 rounded-2xl border border-slate-100">
+                        <h3 class="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Consonants Only</h3>
+                        <div class="flex items-baseline gap-2">
+                            <span id="consonant-sum" class="text-2xl font-bold text-slate-800">0</span>
+                            <span class="text-sm text-slate-400">→</span>
+                            <span id="consonant-reduced" class="text-xl font-semibold text-indigo-500">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reference Table -->
+                <div class="pt-6 border-t border-slate-100">
+                    <h4 class="text-sm font-semibold text-slate-700 mb-4">Letter Reference (Pythagorean)</h4>
+                    <div class="grid grid-cols-9 gap-1 text-[10px] md:text-xs text-center font-medium">
+                        <div class="bg-indigo-50 p-1 rounded">1<br>AJS</div>
+                        <div class="bg-indigo-50 p-1 rounded">2<br>BKT</div>
+                        <div class="bg-indigo-50 p-1 rounded">3<br>CLU</div>
+                        <div class="bg-indigo-50 p-1 rounded">4<br>DMV</div>
+                        <div class="bg-indigo-50 p-1 rounded">5<br>ENW</div>
+                        <div class="bg-indigo-50 p-1 rounded">6<br>FOX</div>
+                        <div class="bg-indigo-50 p-1 rounded">7<br>GPY</div>
+                        <div class="bg-indigo-50 p-1 rounded">8<br>HQZ</div>
+                        <div class="bg-indigo-50 p-1 rounded">9<br>IR</div>
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Empty State -->
+            <div id="empty-state" class="text-center py-12 text-slate-300">
+                <p>Start typing to see the vibration...</p>
+            </div>
+        </div>
+
+        <footer class="mt-12 pt-6 border-t border-slate-100 text-center text-xs text-slate-400">
+            Ad-free & Open Source Pythagorean Tool
+        </footer>
+    </div>
+
+    <script>
+        const pythagoreanMap = {
+            'a': 1, 'j': 1, 's': 1,
+            'b': 2, 'k': 2, 't': 2,
+            'c': 3, 'l': 3, 'u': 3,
+            'd': 4, 'm': 4, 'v': 4,
+            'e': 5, 'n': 5, 'w': 5,
+            'f': 6, 'o': 6, 'x': 6,
+            'g': 7, 'p': 7, 'y': 7,
+            'h': 8, 'q': 8, 'z': 8,
+            'i': 9, 'r': 9
+        };
+
+        const vowels = ['a', 'e', 'i', 'o', 'u'];
+
+        function reduceNumber(num) {
+            if (num === 0) return 0;
+            // Standard reduction to single digit, except for Master Numbers 11 and 22 if you prefer, 
+            // but standard Pythagorean usually reduces all. 
+            // We'll follow standard 1-9 reduction.
+            let n = num;
+            while (n > 9) {
+                n = n.toString().split('').reduce((acc, digit) => acc + parseInt(digit), 0);
+            }
+            return n;
+        }
+
+        function calculate() {
+            const text = document.getElementById('input-text').value.toLowerCase();
+            const resultsContainer = document.getElementById('results-container');
+            const emptyState = document.getElementById('empty-state');
+
+            if (!text.trim()) {
+                resultsContainer.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            resultsContainer.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+
+            let totalSum = 0;
+            let vowelSum = 0;
+            let consonantSum = 0;
+
+            for (let char of text) {
+                if (pythagoreanMap[char]) {
+                    const val = pythagoreanMap[char];
+                    totalSum += val;
+                    if (vowels.includes(char)) {
+                        vowelSum += val;
+                    } else {
+                        consonantSum += val;
+                    }
+                }
+            }
+
+            document.getElementById('full-sum').innerText = totalSum;
+            document.getElementById('reduced-value').innerText = reduceNumber(totalSum);
+            
+            document.getElementById('vowel-sum').innerText = vowelSum;
+            document.getElementById('vowel-reduced').innerText = reduceNumber(vowelSum);
+            
+            document.getElementById('consonant-sum').innerText = consonantSum;
+            document.getElementById('consonant-reduced').innerText = reduceNumber(consonantSum);
+        }
+    </script>
+</body>
+</html>
